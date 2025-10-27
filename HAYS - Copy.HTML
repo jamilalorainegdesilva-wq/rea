@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bayaning Pilipino: Heroes of the Philippines</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Righteous&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+  <!-- Animate.css for entrance effects -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <style>
+    /* ... (CSS remains unchanged, see your original for details) ... */
+    /* I omitted the CSS for brevity, but in the actual file, keep all the contents from your original style tag */
+  </style>
+</head>
+<body>
+  <!-- Animated Philippine Flag Background -->
+  <div id="flag-bg">
+    <canvas id="flag-canvas"></canvas>
+  </div>
+  <div id="overlay"></div>
+  <header>
+    <span class="logo">Bayaning Pilipino</span>
+    <nav id="main-nav">
+      <button class="nav-btn active" data-target="home">Home</button>
+    </nav>
+    <nav id="game-nav" style="display:none;">
+      <button class="nav-btn" id="game-home-btn">Main Menu</button>
+      <button class="nav-btn" id="pause-btn">Pause</button>
+    </nav>
+  </header>
+  <main>
+    <!-- ... (HTML remains unchanged, see your original for details) ... -->
+    <!-- Include all sections as in your original code -->
+  </main>
+  <audio id="bg-music" src="https://cdn.pixabay.com/audio/2023/03/13/audio_128b3a1b84.mp3" autoplay loop></audio>
+  <script>
+    // ================== PH FLAG CANVAS ANIMATION ==================
+    function flagDraw() {
+      const cvs = document.getElementById('flag-canvas');
+      const ctx = cvs.getContext('2d');
+      function resizeFlag() {
+        cvs.width = window.innerWidth;
+        cvs.height = window.innerHeight;
+      }
+      resizeFlag();
+      window.addEventListener('resize', resizeFlag);
+      let t = 0;
+      function draw() {
+        const W = cvs.width, H = cvs.height;
+        ctx.clearRect(0,0,W,H);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        for(let x=0;x<=W;x+=10){
+          let y = 0.27*H + Math.sin((x/110)+(t/24))*15;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W,0);
+        ctx.lineTo(W,0.32*H);
+        for(let x=W;x>=0;x-=10){
+          let y = 0.32*H + Math.sin((x/120)+(t/19))*12;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(0,0);
+        ctx.closePath();
+        ctx.fillStyle="#0033a0";
+        ctx.globalAlpha=0.92;
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0,H);
+        for(let x=0;x<=W;x+=10){
+          let y = H-0.27*H + Math.sin((x/90)+(t/18))*14;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(W,H);
+        ctx.lineTo(W,H-0.32*H);
+        for(let x=W;x>=0;x-=10){
+          let y = H-0.32*H + Math.sin((x/110)+(t/21))*10;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(0,H);
+        ctx.closePath();
+        ctx.fillStyle="#ce1126";
+        ctx.globalAlpha=0.92;
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        ctx.lineTo(0,H);
+        ctx.lineTo(0.32*W,H/2);
+        ctx.closePath();
+        ctx.fillStyle="#fff";
+        ctx.globalAlpha=0.85;
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.translate(0.11*W, H/2);
+        ctx.rotate(Math.sin(t/40)*0.09);
+        ctx.globalAlpha=0.88;
+        ctx.beginPath();
+        ctx.arc(0,0,33,0,2*Math.PI);
+        ctx.fillStyle="#ffd700";
+        ctx.shadowColor="#FFD700";
+        ctx.shadowBlur = 22;
+        ctx.fill();
+        for(let i=0;i<8;i++){
+          ctx.save();
+          ctx.rotate(i*Math.PI/4);
+          ctx.beginPath();
+          ctx.moveTo(0,-49);
+          ctx.lineTo(7,-37);
+          ctx.lineTo(-7,-37);
+          ctx.closePath();
+          ctx.fillStyle="#FFD700";
+          ctx.globalAlpha=0.95;
+          ctx.shadowBlur=0;
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+        function drawStar(x,y,r){
+          ctx.save();
+          ctx.translate(x,y);
+          ctx.rotate(t/30);
+          ctx.beginPath();
+          for(let i=0;i<5;i++){
+            ctx.lineTo(
+              Math.cos((18+i*72)/180*Math.PI)*r,
+              Math.sin((18+i*72)/180*Math.PI)*r
+            );
+            ctx.lineTo(
+              Math.cos((54+i*72)/180*Math.PI)*r/2.5,
+              Math.sin((54+i*72)/180*Math.PI)*r/2.5
+            );
+          }
+          ctx.closePath();
+          ctx.fillStyle="#FFD700";
+          ctx.shadowColor="#FFD700";
+          ctx.shadowBlur=10;
+          ctx.globalAlpha=0.88;
+          ctx.fill();
+          ctx.restore();
+        }
+        drawStar(0.16*W,0.21*H,18);
+        drawStar(0.16*W,H-0.21*H,18);
+        drawStar(0.05*W,H/2,18);
+        t++;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // Ensure flagDraw runs only after DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      flagDraw();
+
+      // ========== NAVIGATION ===========
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const sections = document.querySelectorAll('.section');
+      const mainNav = document.getElementById('main-nav');
+      const gameNav = document.getElementById('game-nav');
+      function showSection(sectionId) {
+        sections.forEach(sec => sec.classList.remove('active'));
+        if(sectionId === 'game') {
+          mainNav.style.display = 'none';
+          gameNav.style.display = 'flex';
+        } else {
+          mainNav.style.display = 'flex';
+          gameNav.style.display = 'none';
+        }
+        document.getElementById(sectionId).classList.add('active');
+        navBtns.forEach(btn => btn.classList.remove('active'));
+        if(sectionId === 'home') {
+          document.querySelector('[data-target="home"]').classList.add('active');
+        }
+      }
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          showSection(btn.dataset.target);
+        });
+      });
+
+      // ========== TITLE TO NAME INPUT ===========
+      document.getElementById('start-btn').addEventListener('click', () => {
+        showSection('player-input-section');
+      });
+      document.getElementById('player-submit').addEventListener('click', () => {
+        const name = document.getElementById('player-name').value.trim();
+        if (name.length < 2) {
+          alert("Please enter a valid hero name (at least 2 characters).");
+          return;
+        }
+        playerName = name;
+        showSection('home');
+      });
+      document.querySelectorAll('.home-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const type = card.dataset.home;
+          if (type === 'play') {
+            startGame();
+          } else {
+            showSection(type);
+          }
+        });
+      });
+
+      // ========== GAME NAVIGATION ===========
+      document.getElementById('game-home-btn').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        showSection('home');
+      });
+      document.getElementById('pause-btn').addEventListener('click', () => {
+        pauseGame();
+      });
+      document.getElementById('resume-btn').addEventListener('click', () => {
+        resumeGame();
+      });
+
+      // HERO SYMBOLS QUIZ LOGIC
+      const HEROES = [
+        /* ... (unchanged, see your original for details) ... */
+        // Copy all HEROES entries from your original script
+        {
+          name: "Francisco Makabulos",
+          symbol: "https://upload.wikimedia.org/wikipedia/en/thumb/5/58/Francisco_Maabulos.jpg/250px-Francisco_Maabulos.jpg",
+          definition: "The Savior of Tarlac, led revolutionary forces in Central Luzon."
+        },
+        // ... (rest of HEROES array)
+      ];
+      let playerName = "";
+      let gameScore = 0;
+      let gameQn = 0;
+      let questions = [];
+      let gameAnswered = false;
+      let timerInterval = null;
+      let timerLeft = 15;
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+      function makeGameQuestions() {
+        let arr = [];
+        HEROES.forEach(hero => {
+          let others = HEROES.filter(h => h.name !== hero.name);
+          let choiceSet = shuffle([hero.name,
+            ...shuffle(others).slice(0,3).map(h=>h.name)
+          ]);
+          arr.push({
+            hero: hero.name,
+            symbol: hero.symbol,
+            definition: hero.definition,
+            choices: choiceSet
+          });
+        });
+        return shuffle(arr);
+      }
+      function startGame() {
+        questions = makeGameQuestions();
+        gameScore = 0;
+        gameQn = 0;
+        showSection('game');
+        hidePauseOverlay();
+        showGameQuestion();
+        updateGameScore();
+      }
+      function showGameQuestion() {
+        gameAnswered = false;
+        document.getElementById('hero-show').innerHTML = "";
+        document.getElementById('game-choices').innerHTML = "";
+        document.getElementById('symbol-img').style.display = "none";
+        document.getElementById('timer-board').textContent = "Time: 15s";
+        hidePauseOverlay();
+        if (gameQn >= questions.length) {
+          document.getElementById('game-question').innerHTML = `Congratulations, ${playerName}!<br>Your Final Score: <span style="color:#5CCD6A">${gameScore}</span>`;
+          document.getElementById('game-choices').innerHTML = '';
+          document.getElementById('symbol-img').style.display = "none";
+          document.getElementById('hero-show').innerHTML = `<button id="play-again-btn" class="choice-btn" style="margin-top:2em;">Play Again</button>`;
+          clearInterval(timerInterval);
+          document.getElementById('timer-board').textContent = "";
+          // Add play again button event
+          document.getElementById('play-again-btn').addEventListener('click', function() {
+            startGame();
+          });
+          return;
+        }
+        let q = questions[gameQn];
+        document.getElementById('game-question').innerHTML = "Who is this hero?<br><span style='font-size:1em;color:#FFD700;'>" + q.definition + "</span>";
+        let img = document.getElementById('symbol-img');
+        img.src = q.symbol;
+        img.alt = q.hero;
+        img.style.display = "block";
+        document.getElementById('game-choices').innerHTML = "";
+        q.choices.forEach(choice => {
+          let btn = document.createElement('button');
+          btn.className = 'choice-btn animate__animated animate__fadeInUp';
+          btn.textContent = choice;
+          btn.onclick = () => handleGameAnswer(btn, q, choice);
+          document.getElementById('game-choices').appendChild(btn);
+        });
+        timerLeft = 15;
+        document.getElementById('timer-board').textContent = `Time: ${timerLeft}s`;
+        startTimer();
+      }
+      function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          timerLeft--;
+          document.getElementById('timer-board').textContent = `Time: ${timerLeft}s`;
+          if (timerLeft <= 0) {
+            clearInterval(timerInterval);
+            showCorrectPopup(questions[gameQn], null);
+            setTimeout(() => {
+              gameQn++;
+              showGameQuestion();
+            }, 2200);
+          }
+        }, 1000);
+      }
+      function handleGameAnswer(btn, q, selected) {
+        if (gameAnswered) return;
+        gameAnswered = true;
+        clearInterval(timerInterval);
+        let allBtns = Array.from(document.querySelectorAll('.choice-btn'));
+        allBtns.forEach(b => {
+          b.disabled = true;
+          if (b.textContent === q.hero) {
+            b.classList.add('correct');
+          }
+          if (b.textContent === selected && selected !== q.hero) {
+            b.classList.add('wrong');
+          }
+        });
+        let isCorrect = (selected === q.hero);
+        if (isCorrect) gameScore++;
+        showCorrectPopup(q, selected);
+        setTimeout(() => {
+          gameQn++;
+          showGameQuestion();
+        }, 1800);
+      }
+      function showCorrectPopup(q, selected) {
+        let html = `
+          <div class="definition-pop animate__animated animate__fadeIn">
+            <span style="font-size:1.09em;color:#FFD700;">${q.hero}</span>
+            <br>
+            <span>${q.definition}</span>
+            <br>
+            <span style="font-size:1em;color:${selected ? (selected === q.hero ? '#5CCD6A' : '#FF4C4C') : '#FF4C4C'};font-weight:bold;">
+              ${selected ? (selected === q.hero ? 'Correct!' : 'Incorrect!') : 'Time\'s up!'}
+            </span>
+          </div>
+        `;
+        document.getElementById('hero-show').innerHTML = html;
+        updateGameScore();
+      }
+      function updateGameScore() {
+        document.getElementById('score-board').textContent = `Score: ${gameScore}`;
+      }
+      function pauseGame() {
+        clearInterval(timerInterval);
+        document.getElementById('pause-overlay').style.display = 'flex';
+      }
+      function resumeGame() {
+        document.getElementById('pause-overlay').style.display = 'none';
+        if (timerLeft > 0 && gameQn < questions.length) {
+          startTimer();
+        }
+      }
+      function hidePauseOverlay() {
+        document.getElementById('pause-overlay').style.display = 'none';
+      }
+      // Prevent spacebar scroll in game
+      window.addEventListener('keydown', function(e) {
+        if(document.getElementById('game').classList.contains('active') && e.keyCode === 32) {
+          e.preventDefault();
+        }
+      });
+
+      // ========== SECURITY/DISABLE FEATURES ==========
+      document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (
+          e.keyCode === 123 || // F12
+          (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 67)) || // Ctrl+Shift+I/C
+          (e.ctrlKey && e.keyCode === 85) // Ctrl+U
+        ) {
+          e.preventDefault();
+          return false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
